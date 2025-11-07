@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BoothBoss Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;700&display=swap');
+
+    :root {
+      --navy-dark: #0f172a;
+      --navy-mid:  #111827;
+      --navy-soft: #1f2937;
+      --orange:    #f97316;
+      --orange-light: #fb923c;
+      --yellow:    #facc15;
+      --text-light: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border:    #1f2937;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--navy-dark);
+      color: var(--text-light);
+      margin: 0;
+      padding: 1rem;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    p {
+      margin: 0.25rem 0 0.5rem;
+    }
+
+    .small {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: linear-gradient(145deg, #28283b, #201535);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid #4b5563;
+      box-shadow: 0 2px 6px rgba(51, 42, 42, 0.25);
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      margin-top: 0.4rem;
+      margin-bottom: 0.15rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    textarea {
+      width: 100%;
+      padding: 0.45rem 0.5rem;
+      border-radius: 0.35rem;
+      border: 1px solid #374151;
+      background: #020617;
+      color: var(--text-light);
+      box-sizing: border-box;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    button {
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      cursor: pointer;
+      background: var(--orange);
+      color: #111827;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    button:hover {
+      background: var(--orange-light);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.secondary {
+      background: #020617;
+      color: var(--text-light);
+      border: 1px solid #374151;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .col {
+      flex: 1 1 160px;
+      min-width: 150px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #1f2937;
+      margin: 0.75rem 0;
+    }
+
+    a {
+      color: var(--yellow);
+      font-size: 0.8rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: #0b1120;
+      border: 1px solid #4b5563;
+      font-size: 0.74rem;
+      margin: 0.1rem;
+    }
+
+    .pill .remove {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--orange-light);
+    }
+
+    .section-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .section-actions {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .worker-list-wrapper {
+      margin-top: 0.5rem;
+      border-top: 1px solid #1f2937;
+      padding-top: 0.5rem;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .worker-list-wrapper.hidden {
+      display: none;
+    }
+
+    .workers-summary {
+      margin-top: 0.25rem;
+    }
+
+    .worker-list-wrapper ul {
+      padding-left: 1rem;
+      margin: 0;
+    }
+
+    .worker-list-wrapper li {
+      margin-bottom: 0.25rem;
+      font-size: 0.85rem;
+    }
+
+    .assign-section {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #1f2937;
+    }
+
+    .assign-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .assign-row {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .assign-input {
+      flex: 1 1 180px;
+      min-width: 160px;
+    }
+
+    /* Overview list styling */
+    .overview-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.25rem 0 0;
+    }
+
+    .overview-item {
+      padding: 0.35rem 0.15rem;
+      border-bottom: 1px solid #1f2937;
+    }
+
+    .overview-item:last-child {
+      border-bottom: none;
+    }
+
+    .overview-main {
+      font-size: 0.9rem;
+    }
+
+    .overview-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 0.75rem;
+      }
+    }
+
+    /* BoothBoss logo header with background texture */
+    .logo-wrapper {
+      text-align: center;
+      margin: 0 auto 1.25rem;
+      padding-top: 1.25rem;
+      padding-bottom: 1rem;
+      background: url("header-texture.png") center/contain no-repeat;
+      background-blend-mode: overlay;
+    }
+
+    .logo-img {
+      width: 285px; /* was 220px — about 30% larger */
+      max-width: 85%;
+      height: auto;
+      display: block;
+      margin: 0 auto 0.75rem;
+      image-rendering: -webkit-optimize-contrast;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.4));
+      transition: width 0.2s ease-in-out;
+    }
+
+    @media (max-width: 768px) {
+      .logo-img {
+        width: 200px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .logo-img {
+        width: 160px;
+      }
+    }
+
+    /* Unified section titles */
+    h2, h3 {
+      font-family: "Oswald", "Arial Narrow", system-ui, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      font-size: 1.0rem;
+      text-align: center;
+      margin: 1rem 0 0.75rem;
+      border: none;
+    }
+
+    h2 {
+      font-size: 1.1rem;
+    }
+
+    h2::after, h3::after {
+      content: "";
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: #374151;
+      margin: 0.35rem auto 0;
+      opacity: 0.6;
+    }
+
+    /* Subtle brightness boost for section headers */
+    h2, h3 {
+      color: #a72c06 !important; /* warmer than muted grey */
+      text-shadow: 0 0 3px rgba(255, 255, 255, 0.05);
+    }
+
+    /* Generic hidden helper */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toggle button under overview */
+    .overview-toggle {
+      display: block;
+      margin: 0.75rem auto 0;
+      font-size: 0.75rem;
+      padding-inline: 1.1rem;
+    }
+
+    /* Extended job list under overview */
+    .overview-extended {
+      margin-top: 0.5rem;
+      border-top: 1px solid #1f2937;
+      padding-top: 0.5rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .overview-extended .overview-item {
+      cursor: default;
+    }
+
+    .overview-extended .overview-item:hover {
+      background: rgba(15, 23, 42, 0.5);
+    }
+
+    /* Add extra spacing above primary (orange) buttons only */
+    button:not(.secondary) {
+      margin-top: 0.75rem;
+    }
+
+    /* Slight spacing under the paste area */
+    #jobRaw {
+      margin-bottom: 0.5rem;
+    }
+
+    .centered-btn {
+      display: block;
+      margin: 1rem auto 0.75rem;
+      background: var(--orange);
+      color: #111827;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 0.55rem 1.5rem;
+      border-radius: 999px;
+      border: none;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .centered-btn:hover {
+      background: var(--orange-light);
+    }
+
+    .centered-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Wrap-up UI */
+    .wrapup-section {
+      margin-top: 0.75rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed #1f2937;
+    }
+
+    .wrapup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+
+    .wrapup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .wrapup-row label {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .wrapup-hours {
+  width: 72px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+  border: 1px solid #374151;
+  background: #020617;
+  color: var(--text-light);
+  box-sizing: border-box;
+  text-align: right;
+}
+
+/* optional: hide the up/down arrows for a cleaner look */
+.wrapup-hours::-webkit-outer-spin-button,
+.wrapup-hours::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.wrapup-hours[type="number"] {
+  -moz-appearance: textfield;
+}
+
+
+    .status-line {
+      margin-top: 0.25rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Logo + tagline -->
+    <div class="logo-wrapper">
+      <img src="boothbosslogo.png" alt="BoothBoss Logo" class="logo-img" />
+      <p class="small">Your crew, your time, your tool.</p>
+    </div>
+
+    <!-- Schedule Overview -->
+    <div class="card">
+      <div class="section-header">
+        <h2>Schedule Overview</h2>
+        <p class="small" id="overviewRange">Next 3 jobs</p>
+      </div>
+
+      <!-- Top 3 jobs -->
+      <div id="overviewList"></div>
+
+      <!-- Toggle to show more -->
+      <button class="secondary overview-toggle" id="toggleExtendedBtn">
+        ▼ Show more jobs
+      </button>
+
+      <!-- Extended list (next few jobs), hidden by default -->
+      <div id="overviewExtended" class="overview-extended hidden"></div>
+    </div>
+
+    <!-- Add Job / Shifts -->
+    <div class="card">
+      <h2>Add Job / Shifts</h2>
+      <p class="small">
+        Paste the text your boss sends you, or fill the fields manually. Workers will see only their own jobs.
+      </p>
+
+      <!-- raw text paste area -->
+      <label for="jobRaw">Paste job text from boss (optional)</label>
+      <textarea
+        id="jobRaw"
+        placeholder="e.g. CES NIKE – Thu Nov 6, 08:00–16:00, Booth 2411, Hall B, Dock C entry, black shirt & jeans">
+      </textarea>
+      <button id="parseJobBtn" class="centered-btn">Enter</button>
+
+      <hr />
+
+      <!-- Structured fields -->
+      <div class="row">
+        <div class="col">
+          <label for="jobTitle">Job / Event Name</label>
+          <input id="jobTitle" type="text" placeholder="e.g. CES Booth 2411" />
+        </div>
+        <div class="col">
+          <label for="jobDate">Date</label>
+          <input id="jobDate" type="date" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="jobStart">Start Time</label>
+          <input id="jobStart" type="time" />
+        </div>
+        <div class="col">
+          <label for="jobEnd">End Time</label>
+          <input id="jobEnd" type="time" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label for="jobBooth">Booth #</label>
+          <input id="jobBooth" type="text" placeholder="e.g. 2411" />
+        </div>
+        <div class="col">
+          <label for="jobLocation">Location / Hall</label>
+          <input id="jobLocation" type="text" placeholder="e.g. Hall B" />
+        </div>
+      </div>
+
+      <label for="jobNotes">Notes (parking, dock, dress code, etc.)</label>
+      <textarea id="jobNotes" placeholder="e.g. Dock C entry, black shirt &amp; jeans"></textarea>
+
+      <button id="addJobBtn">Add Job</button>
+    </div>
+
+    <!-- Workers -->
+    <div class="card">
+      <div class="section-header">
+        <h2>Workers</h2>
+        <div class="section-actions">
+          <button class="secondary" id="toggleWorkersBtn">Show list</button>
+          <button class="secondary" id="resetDataBtn">Reset all data</button>
+        </div>
+      </div>
+
+      <p class="small">
+        Add your crew here. Each worker gets a unique ID and a personal link to their schedule.
+      </p>
+
+      <p class="small workers-summary" id="workersSummary"></p>
+
+      <div id="workerListWrapper" class="worker-list-wrapper hidden">
+        <div id="workerList"></div>
+      </div>
+
+      <hr />
+
+      <h3>Add Worker</h3>
+      <div class="row">
+        <div class="col">
+          <label for="workerName">Name</label>
+          <input id="workerName" type="text" placeholder="e.g. Mike Torres" />
+        </div>
+        <div class="col">
+          <label for="workerPhone">Phone (optional)</label>
+          <input id="workerPhone" type="text" placeholder="e.g. 555-341-2287" />
+        </div>
+      </div>
+      <button id="addWorkerBtn">Add Worker</button>
+    </div>
+
+    <!-- All Jobs -->
+<div class="card" id="allJobsCard">
+  <h2>All Jobs</h2>
+  <p class="small">
+    Once you wrap up jobs, export worker hours for your bookkeeper.
+  </p>
+  <button class="secondary" id="exportCsvBtn">Export hours CSV</button>
+
+  <hr />
+
+  <div id="jobList"></div>
+</div>
+
+
+  <!-- Datalist for worker name suggestions -->
+  <datalist id="workerOptions"></datalist>
+
+  <script>
+    const STORAGE_KEY = "boothboss-data-v1";
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { workers: [], jobs: [] };
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.workers) parsed.workers = [];
+        if (!parsed.jobs) parsed.jobs = [];
+        return parsed;
+      } catch {
+        return { workers: [], jobs: [] };
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function makeId(prefix) {
+      return prefix + "_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    let data = loadData();
+
+    // ---- Seed sample jobs if none exist (for testing) ----
+    (function seedSampleJobsIfEmpty() {
+      if (data.jobs && data.jobs.length > 0) return; // don't overwrite real jobs
+
+      const titles = [
+        "CES Booth 2411",
+        "Auto Expo Lighting Install",
+        "TechWorld Hall C Setup",
+        "GreenTech Pavilion",
+        "Fashion Week Runway Build",
+        "GamingCon Display",
+        "Solar Expo Booth 128",
+        "Medical Devices Summit",
+        "Construction Expo Stage",
+        "HomeShow Pool Display",
+        "Las Vegas Event Wrap-Up"
+      ];
+
+      const locations = [
+        "Hall A", "Hall B", "Hall C", "South Wing", "North Wing",
+        "Main Lobby", "Dock C", "Outdoor Tent", "West Entrance", "Center Hall", "Dock D"
+      ];
+
+      const mockJobs = [];
+
+      for (let i = 0; i < 11; i++) {
+        const date = new Date();
+        date.setDate(date.getDate() + i); // spread over next 11 days
+
+        mockJobs.push({
+          id: makeId("j"),
+          title: titles[i],
+          date: date.toISOString().slice(0, 10), // yyyy-mm-dd
+          startTime: "08:00",
+          endTime: "16:00",
+          booth: (2000 + i).toString(),
+          location: locations[i],
+          notes: "Bring safety vest, badge required at gate.",
+          assignments: []
+        });
+      }
+
+      data.jobs = mockJobs;
+      saveData();
+    })();
+
+    // ---- DOM references ----
+    const workerNameInput = document.getElementById("workerName");
+    const workerPhoneInput = document.getElementById("workerPhone");
+    const addWorkerBtn = document.getElementById("addWorkerBtn");
+    const workerListEl = document.getElementById("workerList");
+    const workerListWrapper = document.getElementById("workerListWrapper");
+    const workersSummaryEl = document.getElementById("workersSummary");
+    const toggleWorkersBtn = document.getElementById("toggleWorkersBtn");
+    const resetDataBtn = document.getElementById("resetDataBtn");
+
+    const jobTitleInput = document.getElementById("jobTitle");
+    const jobDateInput = document.getElementById("jobDate");
+    const jobStartInput = document.getElementById("jobStart");
+    const jobEndInput = document.getElementById("jobEnd");
+    const jobBoothInput = document.getElementById("jobBooth");
+    const jobLocationInput = document.getElementById("jobLocation");
+    const jobNotesInput = document.getElementById("jobNotes");
+    const addJobBtn = document.getElementById("addJobBtn");
+    const jobListEl = document.getElementById("jobList");
+    const workerOptionsEl = document.getElementById("workerOptions");
+
+    const overviewListEl = document.getElementById("overviewList");
+    const overviewRangeEl = document.getElementById("overviewRange");
+    const overviewExtendedEl = document.getElementById("overviewExtended");
+    const toggleExtendedBtn = document.getElementById("toggleExtendedBtn");
+
+    const jobRawInput = document.getElementById("jobRaw");
+    const parseJobBtn = document.getElementById("parseJobBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+
+    // ---- Helpers ----
+    function renderWorkerOptionsDatalist() {
+      workerOptionsEl.innerHTML = data.workers
+        .map((w) => `<option value="${w.name}"></option>`)
+        .join("");
+    }
+
+    function renderWorkers() {
+      const count = data.workers.length;
+      if (count === 0) {
+        workersSummaryEl.textContent = "No workers yet. Add your crew below.";
+        workerListEl.innerHTML = "";
+      } else {
+        workersSummaryEl.textContent = `${count} worker${count !== 1 ? "s" : ""} in the system.`;
+        const ul = document.createElement("ul");
+        data.workers.forEach((w) => {
+          const li = document.createElement("li");
+          const link = `boothboss-worker.html?workerId=${w.id}`;
+          li.innerHTML = `
+            <strong>${w.name}</strong>
+            <span class="small">(${w.id})</span>
+            ${w.phone ? `<span class="small"> • ${w.phone}</span>` : ""}
+            <br />
+            <a href="${link}" target="_blank">${link}</a>
+          `;
+          ul.appendChild(li);
+        });
+        workerListEl.innerHTML = "";
+        workerListEl.appendChild(ul);
+      }
+      renderWorkerOptionsDatalist();
+    }
+
+    function formatDateHuman(dateStr) {
+      if (!dateStr) return "No date";
+      const d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d)) return dateStr;
+      const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      return `${weekdays[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}`;
+    }
+
+    function normalizeTime(str, ampm) {
+      str = (str || "").trim();
+      if (!str) return "";
+
+      let [h, min] = str.split(":");
+      let hour = parseInt(h, 10);
+      if (isNaN(hour)) return "";
+      let minute = min ? parseInt(min, 10) : 0;
+
+      const suffix = (ampm || "").toLowerCase();
+
+      if (suffix === "pm" && hour < 12) hour += 12;
+      if (suffix === "am" && hour === 12) hour = 0;
+
+      if (hour < 0 || hour > 23) return "";
+      if (minute < 0 || minute > 59) minute = 0;
+
+      const hh = String(hour).padStart(2, "0");
+      const mm = String(minute).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function parseJobText() {
+      const raw = jobRawInput.value.trim();
+      if (!raw) {
+        alert("Paste some job text first.");
+        return;
+      }
+
+      let foundSomething = false;
+
+      // TITLE
+      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const firstLine = lines[0] || raw;
+
+      const commaIdx = firstLine.indexOf(",");
+      let titleCandidate = commaIdx > -1 ? firstLine.slice(0, commaIdx) : firstLine;
+
+      if (titleCandidate.trim()) {
+        jobTitleInput.value = titleCandidate.trim();
+        foundSomething = true;
+      }
+
+      // DATE
+      let date;
+      let m = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (m) {
+        date = `${m[1]}-${m[2]}-${m[3]}`;
+      }
+
+      if (!date) {
+        m = raw.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+        if (m) {
+          let mm = m[1].padStart(2, "0");
+          let dd = m[2].padStart(2, "0");
+          let yyyy = m[3];
+          if (yyyy.length === 2) {
+            const n = parseInt(yyyy, 10);
+            yyyy = n < 70 ? "20" + yyyy : "19" + yyyy;
+          }
+          date = `${yyyy}-${mm}-${dd}`;
+        }
+      }
+
+      if (!date) {
+        const monthMap = {
+          jan: "01", feb: "02", mar: "03", apr: "04",
+          may: "05", jun: "06", jul: "07", aug: "08",
+          sep: "09", oct: "10", nov: "11", dec: "12"
+        };
+
+        m = raw.match(/\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})\b/i);
+
+        if (!m) {
+          m = raw.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})\b/i);
+        }
+
+        if (m) {
+          const monthKey = m[1].slice(0, 3).toLowerCase();
+          const mm = monthMap[monthKey];
+          const dd = String(parseInt(m[2], 10)).padStart(2, "0");
+
+          let yMatch = raw.match(/\b(20\d{2}|19\d{2})\b/);
+          let yyyy;
+          if (yMatch) {
+            yyyy = yMatch[1];
+          } else {
+            yyyy = String(new Date().getFullYear());
+          }
+
+          date = `${yyyy}-${mm}-${dd}`;
+        }
+      }
+
+      if (date) {
+        jobDateInput.value = date;
+        foundSomething = true;
+      }
+
+      // TIME RANGE
+      m = raw.match(/(\d{1,2}(:\d{2})?)\s*(am|pm)?\s*[-–to]+\s*(\d{1,2}(:\d{2})?)\s*(am|pm)?/i);
+      if (m) {
+        const start = normalizeTime(m[1], m[3]);
+        const end   = normalizeTime(m[4], m[6]);
+        if (start) {
+          jobStartInput.value = start;
+          foundSomething = true;
+        }
+        if (end) {
+          jobEndInput.value = end;
+          foundSomething = true;
+        }
+      }
+
+      // BOOTH
+      m = raw.match(/booth\s*#?\s*([A-Za-z0-9\-]+)/i);
+      if (m) {
+        jobBoothInput.value = m[1];
+        foundSomething = true;
+      }
+
+      // LOCATION
+      m = raw.match(/\b(Hall\s+[A-Za-z0-9]+|[A-Za-z]+ Hall|Dock\s+[A-Za-z0-9]+)\b/i);
+      if (m) {
+        jobLocationInput.value = m[1];
+        foundSomething = true;
+      }
+
+      // NOTES
+      if (!jobNotesInput.value) {
+        jobNotesInput.value = raw;
+      }
+
+      if (!foundSomething) {
+        alert("I couldn't recognize date/time/booth/location, but I copied everything into Notes.");
+      }
+    }
+
+    function computeDefaultHours(startTime, endTime) {
+      if (!startTime || !endTime) return "";
+
+      const [sh, sm] = startTime.split(":").map((v) => parseInt(v, 10));
+      const [eh, em] = endTime.split(":").map((v) => parseInt(v, 10));
+
+      if (
+        isNaN(sh) || isNaN(sm) ||
+        isNaN(eh) || isNaN(em)
+      ) {
+        return "";
+      }
+
+      const startMinutes = sh * 60 + sm;
+      const endMinutes = eh * 60 + em;
+      let diff = endMinutes - startMinutes;
+      if (diff <= 0) return "";
+
+      const hours = diff / 60;
+      const rounded = Math.round(hours * 4) / 4;
+      return rounded;
+    }
+function exportHoursCsv() {
+  const rows = [];
+
+  // Header row
+  rows.push([
+    "Job Title",
+    "Date",
+    "Start Time",
+    "End Time",
+    "Booth",
+    "Location",
+    "Worker Name",
+    "Worker Phone",
+    "Worked",
+    "Hours",
+    "Notes"
+  ]);
+
+  (data.jobs || []).forEach((job) => {
+    (job.assignments || []).forEach((a) => {
+      const worker = data.workers.find((w) => w.id === a.workerId);
+      if (!worker) return;
+
+      const worked = !!a.worked;
+      const hours =
+        typeof a.hours === "number" && !isNaN(a.hours) ? a.hours : "";
+
+      // Only export rows that actually have some wrap-up info
+      if (!worked && hours === "") return;
+
+      rows.push([
+        job.title || "",
+        job.date || "",
+        job.startTime || "",
+        job.endTime || "",
+        job.booth || "",
+        job.location || "",
+        worker.name || "",
+        worker.phone || "",
+        worked ? "Yes" : "No",
+        hours,
+        job.notes || ""
+      ]);
+    });
+  });
+
+  if (rows.length === 1) {
+    alert(
+      "No wrap-up data yet.\n\nMark who worked and add hours in the job list before exporting."
+    );
+    return;
+  }
+
+  function escapeCsvCell(value) {
+    if (value === null || value === undefined) return "";
+    const str = String(value);
+    // wrap if contains comma, quote, or newline
+    if (str.search(/[",\n]/) !== -1) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  }
+
+  const csv = rows
+    .map((row) => row.map(escapeCsvCell).join(","))
+    .join("\n");
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const todayStr = new Date().toISOString().slice(0, 10); // yyyy-mm-dd
+
+  a.href = url;
+  a.download = `boothboss-hours-${todayStr}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+    // ---- Overview: show first 3, with optional "more" list ----
+    function renderOverview() {
+      if (!overviewListEl) return;
+
+      const maxSummary = 3;
+      const extraCount = 5;
+
+      const sorted = (data.jobs || [])
+        .filter((job) => job.date)
+        .sort((a, b) => {
+          const da = (a.date || "") + (a.startTime || "");
+          const db = (b.date || "") + (b.startTime || "");
+          return da.localeCompare(db);
+        });
+
+      const hasJobs = sorted.length > 0;
+
+      if (overviewRangeEl) {
+        overviewRangeEl.textContent = hasJobs
+          ? `Next ${Math.min(maxSummary, sorted.length)} jobs`
+          : "No jobs yet";
+      }
+
+      if (!hasJobs) {
+        overviewListEl.innerHTML = `<p class="small">No jobs yet. Add one below.</p>`;
+        if (overviewExtendedEl) overviewExtendedEl.innerHTML = "";
+        if (toggleExtendedBtn) toggleExtendedBtn.classList.add("hidden");
+        return;
+      }
+
+      const summary = sorted.slice(0, maxSummary);
+      const extra = sorted.slice(maxSummary, maxSummary + extraCount);
+
+      const ul = document.createElement("ul");
+      ul.className = "overview-list";
+
+      summary.forEach((job) => {
+        const li = document.createElement("li");
+        li.className = "overview-item";
+
+        const dateLabel = formatDateHuman(job.date);
+        const timeLabel =
+          job.startTime && job.endTime ? `${job.startTime}–${job.endTime}` : "";
+        const booth = job.booth || "-";
+        const location = job.location ? ` • ${job.location}` : "";
+        const assignedCount = (job.assignments || []).length;
+
+        li.innerHTML = `
+          <div class="overview-main">
+            <strong>${dateLabel}</strong> – ${job.title || "Untitled Job"}
+          </div>
+          <div class="overview-meta">
+            ${timeLabel ? `${timeLabel} • ` : ""}Booth ${booth}${location}
+            • 👷 ${assignedCount} assigned
+          </div>
+        `;
+        ul.appendChild(li);
+      });
+
+      overviewListEl.innerHTML = "";
+      overviewListEl.appendChild(ul);
+
+      if (overviewExtendedEl) {
+        if (!extra.length) {
+          overviewExtendedEl.innerHTML = "";
+          if (toggleExtendedBtn) toggleExtendedBtn.classList.add("hidden");
+        } else {
+          const ulExtra = document.createElement("ul");
+          ulExtra.className = "overview-list";
+
+          extra.forEach((job) => {
+            const li = document.createElement("li");
+            li.className = "overview-item";
+
+            const dateLabel = formatDateHuman(job.date);
+            const timeLabel =
+              job.startTime && job.endTime ? `${job.startTime}–${job.endTime}` : "";
+            const booth = job.booth || "-";
+            const location = job.location ? ` • ${job.location}` : "";
+            const assignedCount = (job.assignments || []).length;
+
+            li.innerHTML = `
+              <div class="overview-main">
+                <strong>${dateLabel}</strong> – ${job.title || "Untitled Job"}
+              </div>
+              <div class="overview-meta">
+                ${timeLabel ? `${timeLabel} • ` : ""}Booth ${booth}${location}
+                • 👷 ${assignedCount} assigned
+              </div>
+            `;
+            ulExtra.appendChild(li);
+          });
+
+          overviewExtendedEl.innerHTML = "";
+          overviewExtendedEl.appendChild(ulExtra);
+
+          if (toggleExtendedBtn) toggleExtendedBtn.classList.remove("hidden");
+        }
+      }
+    }
+
+    // ---- All Jobs list ----
+    function renderJobs() {
+      if (!data.jobs.length) {
+        jobListEl.innerHTML = "<p class='small'>No jobs yet.</p>";
+        renderOverview();
+        return;
+      }
+
+      jobListEl.innerHTML = "";
+
+      const jobsSorted = [...data.jobs].sort((a, b) => {
+        const da = (a.date || "") + (a.startTime || "");
+        const db = (b.date || "") + (b.startTime || "");
+        return da.localeCompare(db);
+      });
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      jobsSorted.forEach((job) => {
+        const div = document.createElement("div");
+        div.className = "card";
+
+        const assignedWorkers =
+          (job.assignments || [])
+            .map((a) => data.workers.find((w) => w.id === a.workerId))
+            .filter(Boolean);
+
+        const assignedHtml =
+          assignedWorkers.length === 0
+            ? "<span class='small'>No workers assigned yet.</span>"
+            : assignedWorkers
+                .map(
+                  (w) =>
+                    `<span class="pill" data-job-id="${job.id}" data-worker-id="${w.id}">
+                       ${w.name}
+                       <span class="remove" data-action="remove-assignment" data-job-id="${job.id}" data-worker-id="${w.id}">×</span>
+                     </span>`
+                )
+                .join(" ");
+
+        let isPastOrToday = false;
+        if (job.date) {
+          const d = new Date(job.date + "T00:00:00");
+          if (!isNaN(d)) {
+            d.setHours(0, 0, 0, 0);
+            isPastOrToday = d <= today;
+          }
+        }
+
+        const hasWrapData = (job.assignments || []).some(
+          (a) => a.worked === true || typeof a.hours === "number"
+        );
+
+        const statusLabel = isPastOrToday
+          ? hasWrapData
+            ? "Wrapped"
+            : "Needs wrap-up"
+          : "Scheduled";
+
+        let wrapupHtml = "";
+        if (isPastOrToday && (job.assignments || []).length && assignedWorkers.length) {
+          const rowsHtml = job.assignments
+            .map((a) => {
+              const worker = data.workers.find((w) => w.id === a.workerId);
+              if (!worker) return "";
+              const defaultHours = computeDefaultHours(job.startTime, job.endTime);
+              const hoursVal =
+                typeof a.hours === "number" && !isNaN(a.hours)
+                  ? a.hours
+                  : defaultHours || "";
+              const workedChecked = a.worked ? "checked" : "";
+              return `
+                <div class="wrapup-row">
+                  <label>
+                    <input
+                      type="checkbox"
+                      class="wrapup-worked"
+                      data-job-id="${job.id}"
+                      data-worker-id="${a.workerId}"
+                      ${workedChecked}
+                    />
+                    ${worker.name}
+                  </label>
+                  <input
+                    type="number"
+                    step="0.25"
+                    min="0"
+                    class="wrapup-hours"
+                    data-job-id="${job.id}"
+                    data-worker-id="${a.workerId}"
+                    placeholder="${defaultHours || ""}"
+                    value="${hoursVal}"
+                  />
+                </div>
+              `;
+            })
+            .join("");
+
+          if (rowsHtml.trim()) {
+            wrapupHtml = `
+              <div class="wrapup-section">
+                <div class="assign-label">Wrap up job (who worked & hours)</div>
+                <div class="wrapup-list">
+                  ${rowsHtml}
+                </div>
+                <button class="secondary wrapup-save-btn" data-job-id="${job.id}">
+                  Save wrap-up
+                </button>
+              </div>
+            `;
+          }
+        }
+
+        div.innerHTML = `
+          <h3>${job.title || "Untitled Job"}</h3>
+          <p class="small">
+            ${job.date || ""} ${
+          job.startTime && job.endTime ? ` • ${job.startTime}–${job.endTime}` : ""
+        }
+          </p>
+          <p class="small">
+            Booth: <strong>${job.booth || "-"}</strong>
+            ${job.location ? ` • ${job.location}` : ""}
+          </p>
+          ${
+            job.notes
+              ? `<p class="small">${job.notes.replace(/\n/g, "<br>")}</p>`
+              : ""
+          }
+          <p class="small status-line"><strong>Status:</strong> ${statusLabel}</p>
+          <p class="small"><strong>Assigned workers:</strong> ${assignedHtml}</p>
+
+          <div class="assign-section">
+            <div class="assign-label">Invite worker to this job</div>
+            <div class="assign-row">
+              <input
+                type="text"
+                class="assign-input"
+                data-job-id="${job.id}"
+                list="workerOptions"
+                placeholder="Start typing a worker name..."
+              />
+              <button class="secondary assign-btn" data-job-id="${job.id}">Add</button>
+            </div>
+          </div>
+
+          ${wrapupHtml}
+        `;
+
+        jobListEl.appendChild(div);
+      });
+
+      renderOverview();
+    }
+
+    // ---- Event listeners ----
+
+    // Add worker
+    addWorkerBtn.addEventListener("click", () => {
+      const name = workerNameInput.value.trim();
+      const phone = workerPhoneInput.value.trim();
+      if (!name) return;
+      const worker = { id: makeId("w"), name, phone };
+      data.workers.push(worker);
+      saveData();
+      workerNameInput.value = "";
+      workerPhoneInput.value = "";
+      renderWorkers();
+      renderJobs();
+    });
+
+    // Add job
+    addJobBtn.addEventListener("click", () => {
+      const job = {
+        id: makeId("j"),
+        title: jobTitleInput.value.trim() || "Untitled Job",
+        date: jobDateInput.value || "",
+        startTime: jobStartInput.value || "",
+        endTime: jobEndInput.value || "",
+        booth: jobBoothInput.value.trim(),
+        location: jobLocationInput.value.trim(),
+        notes: jobNotesInput.value.trim(),
+        assignments: []
+      };
+      data.jobs.push(job);
+      saveData();
+
+      jobTitleInput.value = "";
+      jobDateInput.value = "";
+      jobStartInput.value = "";
+      jobEndInput.value = "";
+      jobBoothInput.value = "";
+      jobLocationInput.value = "";
+      jobNotesInput.value = "";
+
+      renderJobs();
+    });
+
+    // Parse raw job text into fields
+    parseJobBtn.addEventListener("click", parseJobText);
+    if (exportCsvBtn) {
+    exportCsvBtn.addEventListener("click", exportHoursCsv);
+    }
+
+    // Invite worker to job + remove assignment + save wrap-up
+    jobListEl.addEventListener("click", (e) => {
+      const target = e.target;
+
+      // Add assignment
+      if (target.classList.contains("assign-btn")) {
+        const jobId = target.getAttribute("data-job-id");
+        const job = data.jobs.find((j) => j.id === jobId);
+        if (!job) return;
+
+        const input = document.querySelector(`.assign-input[data-job-id="${jobId}"]`);
+        if (!input) return;
+
+        const typedName = input.value.trim();
+        if (!typedName) return;
+
+        const worker = data.workers.find(
+          (w) => w.name.toLowerCase() === typedName.toLowerCase()
+        );
+
+        if (!worker) {
+          alert("No worker found with that name. Try selecting from the suggestions.");
+          return;
+        }
+
+        if (!job.assignments) job.assignments = [];
+        if (!job.assignments.some((a) => a.workerId === worker.id)) {
+          job.assignments.push({ workerId: worker.id, status: "confirmed" });
+        }
+
+        saveData();
+        renderJobs();
+        input.value = "";
+      }
+
+      // Remove assignment
+      if (target.dataset.action === "remove-assignment") {
+        const jobId = target.getAttribute("data-job-id");
+        const workerId = target.getAttribute("data-worker-id");
+        const job = data.jobs.find((j) => j.id === jobId);
+        if (!job) return;
+        job.assignments = (job.assignments || []).filter(
+          (a) => a.workerId !== workerId
+        );
+        saveData();
+        renderJobs();
+      }
+
+      // Save wrap-up data for a job
+      if (target.classList.contains("wrapup-save-btn")) {
+        const jobId = target.getAttribute("data-job-id");
+        const job = data.jobs.find((j) => j.id === jobId);
+        if (!job || !job.assignments) return;
+
+        const workedCheckboxes = document.querySelectorAll(
+          `.wrapup-worked[data-job-id="${jobId}"]`
+        );
+        workedCheckboxes.forEach((cb) => {
+          const workerId = cb.getAttribute("data-worker-id");
+          const assignment = job.assignments.find((a) => a.workerId === workerId);
+          if (!assignment) return;
+          assignment.worked = cb.checked;
+        });
+
+        const hoursInputs = document.querySelectorAll(
+          `.wrapup-hours[data-job-id="${jobId}"]`
+        );
+        hoursInputs.forEach((input) => {
+          const workerId = input.getAttribute("data-worker-id");
+          const assignment = job.assignments.find((a) => a.workerId === workerId);
+          if (!assignment) return;
+          const val = parseFloat(input.value);
+          if (!isNaN(val)) {
+            assignment.hours = val;
+          } else {
+            delete assignment.hours;
+          }
+        });
+
+        saveData();
+        renderJobs();
+        alert("Wrap-up saved for this job.");
+      }
+    });
+
+    // Show/hide worker list
+    toggleWorkersBtn.addEventListener("click", () => {
+      const hidden = workerListWrapper.classList.toggle("hidden");
+      toggleWorkersBtn.textContent = hidden ? "Show list" : "Hide list";
+    });
+
+    // Toggle extended overview list
+    if (toggleExtendedBtn && overviewExtendedEl) {
+      toggleExtendedBtn.addEventListener("click", () => {
+        const isHidden = overviewExtendedEl.classList.toggle("hidden");
+        toggleExtendedBtn.textContent = isHidden
+          ? "▼ Show more jobs"
+          : "▲ Hide extra jobs";
+      });
+    }
+
+    // Reset data
+    resetDataBtn.addEventListener("click", () => {
+      if (!confirm("Reset all BoothBoss data (workers and jobs)?")) return;
+      data = { workers: [], jobs: [] };
+      saveData();
+      renderWorkers();
+      renderJobs();
+    });
+
+    // ---- Initial render ----
+    renderWorkers();
+    renderJobs();
+  </script>
+</body>
+</html>

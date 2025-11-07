@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BoothBoss Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body>
+  <h1>BoothBoss Admin</h1>
+  <p>Your crew, your time, your tool.</p>
+
+  <h2>Add Worker</h2>
+  <input id="workerName" type="text" placeholder="Enter worker name" />
+  <button id="addBtn">Add</button>
+
+  <h3>Worker List</h3>
+  <ul id="workerList"></ul>
+
+  <script>
+    const addBtn = document.getElementById("addBtn");
+    const workerInput = document.getElementById("workerName");
+    const workerList = document.getElementById("workerList");
+
+    const STORAGE_KEY = "boothboss-workers-v2";
+
+    // Load workers from localStorage when the page starts
+    function loadWorkers() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error("Could not parse workers from storage", e);
+        return [];
+      }
+    }
+
+    // Save workers to localStorage
+    function saveWorkers(workers) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(workers));
+    }
+
+    // Simple ID generator
+    function makeId() {
+      return "w_" + Math.random().toString(36).slice(2, 8);
+    }
+
+    let workers = loadWorkers();
+
+    // Render the worker list on the page
+    function renderWorkers() {
+      workerList.innerHTML = ""; // clear existing list
+
+      if (workers.length === 0) {
+        const li = document.createElement("li");
+        li.textContent = "No workers yet.";
+        workerList.appendChild(li);
+        return;
+      }
+
+      workers.forEach((worker) => {
+        const li = document.createElement("li");
+
+        // Build the worker link (boothboss-worker.html in same folder)
+        const workerLink = `${location.origin}/boothboss-worker.html?workerId=${encodeURIComponent(worker.id)}`;
+
+        li.innerHTML = `
+          <strong>${worker.name}</strong>
+          <span style="font-size: 0.75rem; color: #888;">(${worker.id})</span>
+          <br />
+          <span style="font-size: 0.8rem;">
+            Link: <a href="${workerLink}" target="_blank">${workerLink}</a>
+          </span>
+        `;
+        workerList.appendChild(li);
+      });
+    }
+
+    // Handle clicking "Add"
+    addBtn.addEventListener("click", () => {
+      const name = workerInput.value.trim();
+      if (name === "") return;
+
+      const worker = {
+        id: makeId(),
+        name
+      };
+
+      workers.push(worker);
+      saveWorkers(workers);
+      renderWorkers();
+
+      workerInput.value = ""; // clear input
+    });
+
+    // Initial render on page load
+    renderWorkers();
+  </script>
+</body>
+</html>

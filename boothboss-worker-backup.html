@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BoothBoss – Worker View</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body>
+  <h1>BoothBoss</h1>
+  <p>Your crew, your time, your tool.</p>
+  <hr />
+
+  <div id="content"></div>
+
+  <script>
+    const STORAGE_KEY = "boothboss-workers-v2";
+
+    // Read ?workerId=... from the URL
+    function getWorkerIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("workerId");
+    }
+
+    // Load workers from localStorage
+    function loadWorkers() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error("Could not parse workers from storage", e);
+        return [];
+      }
+    }
+
+    const contentEl = document.getElementById("content");
+    const workerId = getWorkerIdFromUrl();
+    const workers = loadWorkers();
+
+    if (!workerId) {
+      // No workerId in the link
+      contentEl.innerHTML = `
+        <p>No worker selected.</p>
+        <p>Make sure you use the personal link sent to you by your admin.</p>
+      `;
+    } else {
+      // Find worker by ID
+      const worker = workers.find((w) => w.id === workerId);
+
+      if (!worker) {
+        contentEl.innerHTML = `
+          <p>Worker not found.</p>
+          <p>The link might be wrong or this worker isn't in the system.</p>
+        `;
+      } else {
+        // For now, just greet them (we'll add shifts later)
+        contentEl.innerHTML = `
+          <h2>Hey ${worker.name}</h2>
+          <p>This will be your personal schedule page.</p>
+          <p>(Next step: we’ll show your assigned shifts here.)</p>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>BOOTHBOSS – Worker View</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 0;
+    padding: 1rem;
+    background: #111827;
+    color: #f3f4f6;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    color: #facc15; /* yellow logo color */
+  }
+
+  h2, h3 {
+    color: #facc15;
+    margin: 0.4rem 0;
+  }
+
+  p {
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .small {
+    font-size: 0.8rem;
+    color: #9ca3af;
+  }
+
+  .card {
+    background: #1f2937;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid #374151;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .pill {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: #f97316; /* Klein orange */
+    color: #111827;
+    font-weight: 600;
+    font-size: 0.75rem;
+    margin-top: 0.25rem;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #374151;
+    margin: 0.75rem 0;
+  }
+
+  a {
+    color: #facc15;
+  }
+
+  @media (max-width: 600px) {
+    body {
+      padding: 0.75rem;
+    }
+  }
+  /* Make main page title bigger + centered */
+h1 {
+  text-align: center;
+  font-size: 2.4rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+/* Center the tagline under the main title */
+h1 + p.small {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+/* Change card background to steel gray */
+.card {
+  background: hsl(270, 3%, 24%) !important;  /* steel/metal grey with slight blue tint */
+  border: 1px solid #4b5563 !important;  /* darker edge for depth */
+  box-shadow: 0 2px 6px rgba(51, 42, 42, 0.25) !important;
+}
+.card {
+  background: linear-gradient(145deg, #28283b, #201535) !important;
+}
+</style>
+
+</head>
+<body>
+  <div class="app-header">
+    <div class="app-header-left">
+      <div class="app-logo-icon">
+        <div class="app-logo-handle"></div>
+        <div class="app-logo-head"></div>
+      </div>
+      <div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <h1>BoothBoss</h1>
+    <p class="small">Your crew, your time, your tool.</p>
+    <hr />
+
+    <div id="content"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "boothboss-data-v1";
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { workers: [], jobs: [] };
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.workers) parsed.workers = [];
+        if (!parsed.jobs) parsed.jobs = [];
+        return parsed;
+      } catch (e) {
+        console.error("Error parsing saved data", e);
+        return { workers: [], jobs: [] };
+      }
+    }
+
+    function getWorkerIdFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("workerId");
+    }
+
+    const contentEl = document.getElementById("content");
+    const data = loadData();
+    const workerId = getWorkerIdFromUrl();
+
+    if (!workerId) {
+      contentEl.innerHTML = `
+        <p>No worker selected.</p>
+        <p class="small">Make sure you use the personal link your admin sent you.</p>
+      `;
+    } else {
+      const worker = data.workers.find((w) => w.id === workerId);
+
+      if (!worker) {
+        contentEl.innerHTML = `
+          <p>Worker not found.</p>
+          <p class="small">The link might be wrong or you were removed from the system.</p>
+        `;
+      } else {
+        renderWorkerView(worker);
+      }
+    }
+
+    function renderWorkerView(worker) {
+      // Filter jobs where this worker is assigned
+      const jobsForWorker = (data.jobs || []).filter((job) =>
+        (job.assignments || []).some((a) => a.workerId === worker.id)
+      );
+
+      // Sort by date/time
+      jobsForWorker.sort((a, b) => {
+        const da = (a.date || "") + (a.startTime || "");
+        const db = (b.date || "") + (b.startTime || "");
+        return da.localeCompare(db);
+      });
+
+      if (jobsForWorker.length === 0) {
+        contentEl.innerHTML = `
+          <h2>Hey ${worker.name}</h2>
+          <p class="small">You don't have any assigned shifts yet.</p>
+        `;
+        return;
+      }
+
+      contentEl.innerHTML = `
+        <h2>Hey ${worker.name}</h2>
+        <p class="small">Here are your upcoming shifts.</p>
+      `;
+
+      jobsForWorker.forEach((job) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <h3>${job.title || "Shift"}</h3>
+          <p class="small">
+            ${job.date || ""}
+            ${
+              job.startTime && job.endTime
+                ? ` • ${job.startTime}–${job.endTime}`
+                : ""
+            }
+          </p>
+          <p class="small">
+            Booth: <strong>${job.booth || "-"}</strong>
+            ${job.location ? ` • ${job.location}` : ""}
+          </p>
+          ${
+            job.notes
+              ? `<p class="small">Notes: ${job.notes.replace(/\n/g, "<br>")}</p>`
+              : ""
+          }
+          <span class="pill">Assigned</span>
+        `;
+        contentEl.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
